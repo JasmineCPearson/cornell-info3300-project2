@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="https://d3js.org/topojson.v3.min.js"></script>
+    <title>GP_2</title>
+    <style>
+        .zip {
+            stroke: #fff;
+            stroke-width: 1px;
+        }
+        .outline {
+            stroke: black;
+            stroke-width: 1px;
+            fill: none;
+        }
+        .state {
+            fill: lightgrey;
+            stroke: none;
+        }
+    </style>
+</head>
+<body>
+    <h3>Group Project #2</h3>
+    <p>
+        <svg id="chart1" height="800" width="1000" style="margin:20px"></svg>
+
+    <script>
+        const svg = d3.select("#chart1");
+        const width = svg.attr("width");
+        const height = svg.attr("height");
+        const margin = { top: 20, right: 20, bottom: 20, left: 20 };
+        const mapWidth = width - margin.left - margin.right;
+        const mapHeight = height - margin.top - margin.bottom;
+
+        const map = svg.append("g")
+            .attr("transform", `translate(${margin.left},${margin.top})`);
+
+        d3.csv("time_use.csv").then(data => {
+            const nestedData = Array.from(d3.group(data, d => d.Country), ([key, values]) => ({
+                key: key,
+                value: d3.sum(values, d => +d["Time (minutes)"])
+            }));
+
+            console.log(nestedData);
+        });
+    </script>
+    </p>
+</body>
+</html>

@@ -18,7 +18,11 @@
             <li>Serafinn</li>
         </ul>
     </p>
-    <svg id="chart1" height="400" width="500"></svg>
+    <div>
+        <svg id="chart1" height="400" width="500"></svg>
+        <svg id="scatterplot" height="400" width="500"></svg>
+    </div>
+    
     <script>
         const svg = d3.select("#chart1");
         const width = svg.attr("width");
@@ -39,6 +43,10 @@
 
             console.log(nestedData);
         });
+    </script>
+    <script>
+        const scatter = d3.select("#scatterplot");
+        
     </script>
 </body>
 </html>

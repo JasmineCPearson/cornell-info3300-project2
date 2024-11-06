@@ -5,28 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="https://d3js.org/d3.v7.min.js"></script>
     <script src="https://d3js.org/topojson.v3.min.js"></script>
-    <title>GP_2</title>
-    <style>
-        .zip {
-            stroke: #fff;
-            stroke-width: 1px;
-        }
-        .outline {
-            stroke: black;
-            stroke-width: 1px;
-            fill: none;
-        }
-        .state {
-            fill: lightgrey;
-            stroke: none;
-        }
-    </style>
+    <link rel="stylesheet" href="styles.css">
+    <title>INFO 3300: Project 2</title>
 </head>
 <body>
-    <h3>Group Project #2</h3>
+    <h1>F24 INFO 3300: Project #2</h1>
     <p>
-        <svg id="chart1" height="800" width="1000" style="margin:20px"></svg>
-
+        Team:
+        <ul>
+            <li>Keti</li>
+            <li>Jasmine</li>
+            <li>Serafinn</li>
+        </ul>
+    </p>
+    <svg id="chart1" height="800" width="1000"></svg>
     <script>
         const svg = d3.select("#chart1");
         const width = svg.attr("width");
@@ -36,6 +28,7 @@
         const mapHeight = height - margin.top - margin.bottom;
 
         const map = svg.append("g")
+            .attr("id", "chartArea")
             .attr("transform", `translate(${margin.left},${margin.top})`);
 
         d3.csv("time_use.csv").then(data => {
@@ -47,6 +40,5 @@
             console.log(nestedData);
         });
     </script>
-    </p>
 </body>
 </html>

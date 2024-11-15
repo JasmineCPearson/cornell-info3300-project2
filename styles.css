@@ -1,12 +1,14 @@
+body{
+    background-image: linear-gradient(to top, #09203f 0%, #537895 100%); 
+    /* 091 Eternal Constance from https://cssgradient.io/gradient-backgrounds/ */
+    font-family: Georgia, 'Times New Roman', Times, serif;
+}
+
 svg{
     margin: 20px;
     background-color: white;
     border: solid;
     border-width: 1px;
-}
-body{
-    background-color: azure;
-    font-family:Georgia, 'Times New Roman', Times, serif;
 }
 
 .gridlines .domain {
@@ -24,28 +26,40 @@ body{
 #control-area {
     display: flex;
     gap: 20px;
+    padding: 20px;
+    margin-right: 20px;
+    background-color: aliceblue;
 }
 .control-column {
     display: flex;
     flex-direction: column;
 }
 button {
+    background-image: linear-gradient(to top, #e1b9ff 0%, #99c9ff 100%);
+    /* 091 Eternal Constance from https://cssgradient.io/gradient-backgrounds/ */
+    color: rgb(0, 0, 0);
     font-family: Georgia, 'Times New Roman', Times, serif;
+    font-weight: bold;
     margin: 5px;
     padding: 5px;
-    font-size: 80%;
+    font-size: 90%;
+    border-radius: 3px;
+    border-width: 0.5px;
 }
 
 button:hover {
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
     transform: scale(1.1);
 }
 
-button:active{
-    background-color: dimgray;
+#active{
     color: white;
+    background-image: none;
+    background-color: rgb(165, 160, 184);
     border: solid;
-    border-color: whitesmoke;
+    border-color: black;
+    border-width: 1px;
+    box-shadow: inset rgba(60, 70, 85, 0.5) 0px 0px 40px 0px, inset rgba(60, 70, 85, 0.5) 0px 0px 40px 0px, inset rgba(0, 0, 0, 1) 0px 0px 36px -24px;
 }
 
 #chart-area {
@@ -53,7 +67,16 @@ button:active{
 }
 
 .axis-label{
-    margin: 20px;
+    font-size: 150%;
+    font-weight: bold;
+}
+
+.text{
+    color: white;
+}
+
+.chart-title{
+    color: black;
     font-size: 150%;
     font-weight: bold;
 }

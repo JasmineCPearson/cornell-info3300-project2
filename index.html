@@ -9,8 +9,8 @@
             <title>INFO 3300: Project 2</title>
         </head>
         <body>
-            <h1>INFO 3300: Project 2</h1>
-            <ul>
+            <h1 class = "text">INFO 3300: Project 2</h1>
+            <ul class="text">
                 <li>Keti Sulamamidze</li>
                 <li>Jasmine Pearson</li>
                 <li>Serafinn Urmaza</li>
@@ -20,10 +20,10 @@
                     <svg id="scatter" width="800" height="600"></svg>
                 </div>
                 <div id="control-area">
-                    <div class="control-column" id="x-buttons">
+                    <div class="control-column x-buttons">
                         <h3>Time Use (X-axis):</h3>
                     </div>
-                    <div class="control-column" id="y-buttons">
+                    <div class="control-column y-buttons">
                         <h3>Happiness Metrics (Y-axis):</h3>
                     </div>
                 </div>
@@ -33,7 +33,7 @@
                 const scatter = d3.select("#scatter");
                 const width = scatter.attr("width");
                 const height = scatter.attr("height");
-                const margin = {top: 60, right: 60, bottom: 60, left: 60};
+                const margin = {top: 60, right: 60, bottom: 80, left: 90};
                 const scatterWidth = width - margin.left - margin.right;
                 const scatterHeight = height - margin.top - margin.bottom;
 
@@ -158,7 +158,7 @@
                             .attr("class", "axis-label")
                             .attr("text-anchor", "middle")
                             .attr("x", margin.left + scatterWidth/2)
-                            .attr("y", height - 10)
+                            .attr("y", height - 20)
                             .text(xMetric);
                     
                         scatterArea.append("text")
@@ -166,17 +166,29 @@
                             .attr("text-anchor", "middle")
                             .attr("transform", `rotate(-90)`)
                             .attr("x", -(margin.top + scatterHeight/2))
-                            .attr("y", margin.left/2)
+                            .attr("y", (margin.left/2 - 10))
                             .text(yMetric);
-                    }
 
+                        scatter.selectAll(".chartTitle").remove()
+                        let scatterTitle = f`${currentX} v. ${currentY}`;
+                        scatter.append("text")
+                            .attr("class", "chart-title")
+                            .attr("text-anchor", "middle")
+                            .attr("x", margin.left + scatterWidth/2)
+                            .attr("y", 30)
+                            .text(scatterTitle);
+                    }
                     // Buttons interaction for selecting X and Y axes
                     timeCategories.forEach(category => {
-                        d3.select("#x-buttons")
+                        d3.selectAll(".x-buttons")
                             .append("button")
                             .text(category)
                             .on("click", function() {
+                                d3.selectAll(".x-buttons #active")
+                                    .attr("id", "");
                                 currentX = category;
+                                d3.select(this)
+                                    .attr("id", "active")
                                 const newData = happinessData
                                     .filter(d => timeUseByCountry[d["Country or region"]] && 
                                                 timeUseByCountry[d["Country or region"]][currentX])
@@ -190,11 +202,15 @@
                     });
 
                     happinessColumns.forEach(column => {
-                        d3.select("#y-buttons")
+                        d3.selectAll(".y-buttons")
                             .append("button")
                             .text(column)
                             .on("click", function() {
+                                d3.selectAll(".y-buttons #active")
+                                    .attr("id", "");
                                 currentY = column;
+                                d3.select(this)
+                                    .attr("id", "active")
                                 const newData = happinessData
                                     .filter(d => timeUseByCountry[d["Country or region"]] && 
                                                 timeUseByCountry[d["Country or region"]][currentX])
@@ -206,6 +222,7 @@
                                 updateChart(newData, currentX, currentY);
                             });
                     });
+
                     updateChart(initialData, currentX, currentY);
                 }
                 requestDataScatter();

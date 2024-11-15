@@ -1,236 +1,214 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script src="https://d3js.org/d3.v7.min.js"></script>
-    <script src="https://d3js.org/topojson.v3.min.js"></script>
-    <title>GP_2</title>
-    <!DOCTYPE html>
-<html>
-<head>
-    <script src="https://d3js.org/d3.v7.min.js"></script>
-    <style>
-        .gridlines .domain {
-            display: none;
-        }
-        .gridlines line {
-            stroke: #bbb;
-        }
-        .container {
-            display: flex;
-            gap: 20px;
-            max-width: 1200px;
-            margin: 20px;
-        }
-        #control-area {
-            display: flex;
-            gap: 20px;
-        }
-        .control-column {
-            display: flex;
-            flex-direction: column;
-        }
-        button {
-            margin: 5px;
-            padding: 5px;
-        }
-        #chart-area {
-            flex: 0 0 800px;
-        }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <div id="chart-area">
-            <svg id="chart" width="800" height="600"></svg>
-        </div>
-        <div id="control-area">
-            <div class="control-column" id="x-buttons">
-                <h3>Time Use (X-axis):</h3>
+    <html lang="en">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <script src="https://d3js.org/d3.v7.min.js"></script>
+            <script src="https://d3js.org/topojson.v3.min.js"></script>
+            <link rel="stylesheet" href="styles.css">
+            <title>INFO 3300: Project 2</title>
+        </head>
+        <body>
+            <h1>INFO 3300: Project 2</h1>
+            <ul>
+                <li>Keti Sulamamidze</li>
+                <li>Jasmine Pearson</li>
+                <li>Serafinn Urmaza</li>
+            </ul>
+            <div class="container">
+                <div id="scatter-area">
+                    <svg id="scatter" width="800" height="600"></svg>
+                </div>
+                <div id="control-area">
+                    <div class="control-column" id="x-buttons">
+                        <h3>Time Use (X-axis):</h3>
+                    </div>
+                    <div class="control-column" id="y-buttons">
+                        <h3>Happiness Metrics (Y-axis):</h3>
+                    </div>
+                </div>
             </div>
-            <div class="control-column" id="y-buttons">
-                <h3>Happiness Metrics (Y-axis):</h3>
-            </div>
-        </div>
-    </div>
+            <script>
+                // Creating scatterplot
+                const scatter = d3.select("#scatter");
+                const width = scatter.attr("width");
+                const height = scatter.attr("height");
+                const margin = {top: 60, right: 60, bottom: 60, left: 60};
+                const scatterWidth = width - margin.left - margin.right;
+                const scatterHeight = height - margin.top - margin.bottom;
 
-    <script>
-        const svg = d3.select("#chart");
-        const width = svg.attr("width");
-        const height = svg.attr("height");
-        const margin = {top: 60, right: 60, bottom: 60, left: 60};
-        const chartWidth = width - margin.left - margin.right;
-        const chartHeight = height - margin.top - margin.bottom;
+                //Adding scatterplot contents
+                let scatterArea = scatter.append("g")
+                    .attr("id","chart");
+                let scatterPoints = scatter.append("g")
+                    .attr("id","points")
+                    .attr("transform",`translate(${margin.left},${margin.top})`);
 
-        let chartG = svg.append("g").attr("id","chart");
-        let pointsG = svg.append("g").attr("id","points")
+                const requestDataScatter = async function() {
+                    const happinessData = await d3.csv("happiness.csv", d3.autoType);
+                    const timeUseData = await d3.csv("time_use.csv", d3.autoType);
+
+                    const timeUseByCountry = {};
+                    timeUseData.forEach(d => {
+                        if (!timeUseByCountry[d.Country]) {
+                            timeUseByCountry[d.Country] = {};
+                        }
+                        timeUseByCountry[d.Country][d.Category] = +d["Time (minutes)"];
+                    });
+
+                    const timeCategories = [...new Set(timeUseData.map(d => d.Category))];
+                    const happinessColumns = Object.keys(happinessData[0]);
+
+                    let currentX = "Paid work";
+                    let currentY = "Score";
+
+                    const initialData = happinessData
+                        .filter(d => timeUseByCountry[d["Country or region"]] && 
+                            timeUseByCountry[d["Country or region"]][currentX])
+                        .map(d => ({
+                            country: d["Country or region"],
+                            x: timeUseByCountry[d["Country or region"]][currentX],
+                            y: +d[currentY]
+                        }));
+
+                    const xScale = d3.scaleLinear()
+                        .domain(d3.extent(initialData, d => d.x))
+                        .range([0, scatterWidth]);
+
+                    const yScale = d3.scaleLinear()
+                        .domain(d3.extent(initialData, d => d.y))
+                        .range([scatterHeight, 0]);
+
+                    let leftAxis = d3.axisLeft(yScale);
+                    let leftGridlines = d3.axisLeft(yScale)
+                        .tickSize(-scatterWidth-10)
+                        .tickFormat("");
+
+                    let bottomAxis = d3.axisBottom(xScale);
+                    let bottomGridlines = d3.axisBottom(xScale)
+                        .tickSize(-scatterHeight-10)
+                        .tickFormat("");
+
+                    let leftAxisScatter = scatterArea.append("g")
+                        .attr("class", "y axis")
                         .attr("transform",`translate(${margin.left},${margin.top})`);
 
-        const requestData = async function() {
-            const happinessData = await d3.csv("happiness.csv", d3.autoType);
-            const timeUseData = await d3.csv("time_use.csv", d3.autoType);
+                    let leftGridlinesScatter = scatterArea.append("g")
+                        .attr("class", "y gridlines")
+                        .attr("transform",`translate(${margin.left},${margin.top})`);
 
-            const timeUseByCountry = {};
-            timeUseData.forEach(d => {
-                if (!timeUseByCountry[d.Country]) {
-                    timeUseByCountry[d.Country] = {};
-                }
-                timeUseByCountry[d.Country][d.Category] = +d["Time (minutes)"];
-            });
+                    let bottomAxisScatter = scatterArea.append("g")
+                        .attr("class", "x axis")
+                        .attr("transform",`translate(${margin.left},${height-margin.bottom})`);
 
-            const timeCategories = [...new Set(timeUseData.map(d => d.Category))];
-            const happinessColumns = Object.keys(happinessData[0]);
+                    let bottomGridlinesScatter = scatterArea.append("g")
+                        .attr("class", "x gridlines")
+                        .attr("transform",`translate(${margin.left},${height-margin.bottom})`);
 
-            let currentX = "Paid work";
-            let currentY = "Score";
-
-            const initialData = happinessData
-                .filter(d => timeUseByCountry[d["Country or region"]] && 
-                            timeUseByCountry[d["Country or region"]][currentX])
-                .map(d => ({
-                    country: d["Country or region"],
-                    x: timeUseByCountry[d["Country or region"]][currentX],
-                    y: +d[currentY]
-                }));
-
-            const xScale = d3.scaleLinear()
-                            .domain(d3.extent(initialData, d => d.x))
-                            .range([0, chartWidth]);
-
-            const yScale = d3.scaleLinear()
-                            .domain(d3.extent(initialData, d => d.y))
-                            .range([chartHeight, 0]);
-
-            let leftAxis = d3.axisLeft(yScale);
-            let leftGridlines = d3.axisLeft(yScale)
-                                .tickSize(-chartWidth-10)
-                                .tickFormat("");
-
-            let bottomAxis = d3.axisBottom(xScale);
-            let bottomGridlines = d3.axisBottom(xScale)
-                                .tickSize(-chartHeight-10)
-                                .tickFormat("");
-
-            let leftAxisG = chartG.append("g")
-                .attr("class", "y axis")
-                .attr("transform",`translate(${margin.left},${margin.top})`);
-
-            let leftGridlinesG = chartG.append("g")
-                .attr("class", "y gridlines")
-                .attr("transform",`translate(${margin.left},${margin.top})`);
-
-            let bottomAxisG = chartG.append("g")
-                .attr("class", "x axis")
-                .attr("transform",`translate(${margin.left},${height-margin.bottom})`);
-
-            let bottomGridlinesG = chartG.append("g")
-                .attr("class", "x gridlines")
-                .attr("transform",`translate(${margin.left},${height-margin.bottom})`);
-
-            function updateChart(data, xMetric, yMetric) {
-                // Update scales
-                xScale.domain(d3.extent(data, d => d.x));
-                yScale.domain(d3.extent(data, d => d.y));
-            
-                // Update axes and gridlines
-                leftAxisG.call(leftAxis);
-                bottomAxisG.call(bottomAxis);
-                leftGridlinesG.call(leftGridlines);
-                bottomGridlinesG.call(bottomGridlines);
-            
-                // Points with hovering interaction
-                pointsG.selectAll("circle")
-                        .data(data)
-                        .join("circle")
-                        .attr("cx", d => xScale(d.x))
-                        .attr("cy", d => yScale(d.y))
-                        .attr("r", 5)
-                        .attr("fill", "steelblue")
-                        .attr("opacity", 0.6)
-                        .on("mouseover", function(event, d) {
-                            d3.select(this)
+                    function updateChart(data, xMetric, yMetric) {
+                        // Update scales
+                        xScale.domain(d3.extent(data, d => d.x));
+                        yScale.domain(d3.extent(data, d => d.y));
+                    
+                        // Update axes and gridlines
+                        leftAxisScatter.call(leftAxis);
+                        bottomAxisScatter.call(bottomAxis);
+                        leftGridlinesScatter.call(leftGridlines);
+                        bottomGridlinesScatter.call(bottomGridlines);
+                    
+                        // Points with hovering interaction
+                        scatterPoints.selectAll("circle")
+                            .data(data)
+                            .join("circle")
+                            .attr("cx", d => xScale(d.x))
+                            .attr("cy", d => yScale(d.y))
+                            .attr("r", 5)
+                            .attr("fill", "steelblue")
+                            .attr("opacity", 0.6)
+                            .on("mouseover", function(event, d) {
+                                d3.select(this)
                                 .transition()
                                 .duration(100)
                                 .attr("r", 8)
-                                .attr("opacity", 1);
-                            
-                            pointsG.append("text")
+                                .attr("opacity", 1)
+                                .style("stroke-width", 1)
+                                .style("stroke", "black");
+                                    
+                                scatterPoints.append("text")
                                     .attr("class", "country-label")
                                     .attr("x", xScale(d.x) + 10)
                                     .attr("y", yScale(d.y))
                                     .text(d.country);
-                        })
-                        .on("mouseout", function() {
-                            d3.select(this)
+                            })
+                            .on("mouseout", function() {
+                                d3.select(this)
                                 .transition()
                                 .duration(100)
                                 .attr("r", 5)
-                                .attr("opacity", 0.6);
-                            
-                            pointsG.selectAll(".country-label").remove();
-                        });
-            
-                // Update axis labels
-                chartG.selectAll(".axis-label").remove();
-            
-                chartG.append("text")
-                    .attr("class", "axis-label")
-                    .attr("text-anchor", "middle")
-                    .attr("x", margin.left + chartWidth/2)
-                    .attr("y", height - 10)
-                    .text(xMetric);
-            
-                chartG.append("text")
-                    .attr("class", "axis-label")
-                    .attr("text-anchor", "middle")
-                    .attr("transform", `rotate(-90)`)
-                    .attr("x", -(margin.top + chartHeight/2))
-                    .attr("y", margin.left/2)
-                    .text(yMetric);
-            }
+                                .attr("opacity", 0.6)
+                                .attr("stroke-width", 0);
+                                    
+                                scatterPoints.selectAll(".country-label").remove();
+                            });
+                    
+                        // Update axis labels
+                        scatterArea.selectAll(".axis-label").remove();
+                    
+                        scatterArea.append("text")
+                            .attr("class", "axis-label")
+                            .attr("text-anchor", "middle")
+                            .attr("x", margin.left + scatterWidth/2)
+                            .attr("y", height - 10)
+                            .text(xMetric);
+                    
+                        scatterArea.append("text")
+                            .attr("class", "axis-label")
+                            .attr("text-anchor", "middle")
+                            .attr("transform", `rotate(-90)`)
+                            .attr("x", -(margin.top + scatterHeight/2))
+                            .attr("y", margin.left/2)
+                            .text(yMetric);
+                    }
 
-            // Buttons interaction for selecting X and Y axes
-            timeCategories.forEach(category => {
-                d3.select("#x-buttons")
-                    .append("button")
-                    .text(category)
-                    .on("click", function() {
-                        currentX = category;
-                        const newData = happinessData
-                            .filter(d => timeUseByCountry[d["Country or region"]] && 
-                                        timeUseByCountry[d["Country or region"]][currentX])
-                            .map(d => ({
-                                country: d["Country or region"],
-                                x: timeUseByCountry[d["Country or region"]][currentX],
-                                y: +d[currentY]
-                            }));
-                        updateChart(newData, currentX, currentY);
+                    // Buttons interaction for selecting X and Y axes
+                    timeCategories.forEach(category => {
+                        d3.select("#x-buttons")
+                            .append("button")
+                            .text(category)
+                            .on("click", function() {
+                                currentX = category;
+                                const newData = happinessData
+                                    .filter(d => timeUseByCountry[d["Country or region"]] && 
+                                                timeUseByCountry[d["Country or region"]][currentX])
+                                    .map(d => ({
+                                        country: d["Country or region"],
+                                        x: timeUseByCountry[d["Country or region"]][currentX],
+                                        y: +d[currentY]
+                                    }));
+                                updateChart(newData, currentX, currentY);
+                            });
                     });
-            });
 
-            happinessColumns.forEach(column => {
-                d3.select("#y-buttons")
-                    .append("button")
-                    .text(column)
-                    .on("click", function() {
-                        currentY = column;
-                        const newData = happinessData
-                            .filter(d => timeUseByCountry[d["Country or region"]] && 
-                                        timeUseByCountry[d["Country or region"]][currentX])
-                            .map(d => ({
-                                country: d["Country or region"],
-                                x: timeUseByCountry[d["Country or region"]][currentX],
-                                y: +d[currentY]
-                            }));
-                        updateChart(newData, currentX, currentY);
+                    happinessColumns.forEach(column => {
+                        d3.select("#y-buttons")
+                            .append("button")
+                            .text(column)
+                            .on("click", function() {
+                                currentY = column;
+                                const newData = happinessData
+                                    .filter(d => timeUseByCountry[d["Country or region"]] && 
+                                                timeUseByCountry[d["Country or region"]][currentX])
+                                    .map(d => ({
+                                        country: d["Country or region"],
+                                        x: timeUseByCountry[d["Country or region"]][currentX],
+                                        y: +d[currentY]
+                                    }));
+                                updateChart(newData, currentX, currentY);
+                            });
                     });
-            });
-
-            updateChart(initialData, currentX, currentY);
-        }
-
-        requestData();
-    </script>
-</body>
-</html>
+                    updateChart(initialData, currentX, currentY);
+                }
+                requestDataScatter();
+            </script>
+        </body>
+    </html>

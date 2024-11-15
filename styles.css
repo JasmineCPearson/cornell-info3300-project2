@@ -6,4 +6,54 @@ svg{
 }
 body{
     background-color: azure;
+    font-family:Georgia, 'Times New Roman', Times, serif;
+}
+
+.gridlines .domain {
+    display: none;
+}
+.gridlines line {
+    stroke: #bbb;
+}
+.container {
+    display: flex;
+    gap: 20px;
+    max-width: 1200px;
+    margin: 20px;
+}
+#control-area {
+    display: flex;
+    gap: 20px;
+}
+.control-column {
+    display: flex;
+    flex-direction: column;
+}
+button {
+    font-family: Georgia, 'Times New Roman', Times, serif;
+    margin: 5px;
+    padding: 5px;
+    font-size: 80%;
+}
+
+button:hover {
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    transform: scale(1.1);
+}
+
+button:active{
+    background-color: dimgray;
+    color: white;
+    border: solid;
+    border-color: whitesmoke;
+}
+
+#chart-area {
+    flex: 0 0 800px;
+}
+
+.axis-label{
+    margin: 20px;
+    font-size: 150%;
+    font-weight: bold;
 }

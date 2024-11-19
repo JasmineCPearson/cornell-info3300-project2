@@ -115,3 +115,13 @@ button:hover {
     font-weight: none;
     font-style: none;
 }
+
+#add-info{
+    margin-top: 50px;
+}
+
+#map-title{
+    color: white;
+    background-image: linear-gradient(to top, #09203f 0%, #537895 100%); 
+    /* 091 Eternal Constance from https://cssgradient.io/gradient-backgrounds/ */   
+}

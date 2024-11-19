@@ -280,10 +280,13 @@
                                             }));
                                         console.log(newData);
                                         d3.select(".selectedTag#time").remove();
+                                        const countryData = newData.filter(
+                                            d => d.country == activeCountry
+                                        );
                                         d3.select("#selectedData .x-axis").append("text")
                                             .attr("class", "selectedTag")
                                             .attr("id", "time")
-                                            .text(`${currentX}: ${timeUseByCountry[activeCountry][currentX]}`);
+                                            .text(`${currentX}: ${countryData[0].x}`);
                                         updateChart(newData, currentX, currentY);
                                     });
                     
@@ -311,13 +314,16 @@
                                             x: timeUseByCountry[d["Country or region"]][currentX],
                                             y: +d[currentY]
                                         }));
-                                    
+                                    const countryData = newData.filter(
+                                        d => d.country == activeCountry
+                                    );
+                                    console.log(countryData);
                                     d3.select(".selectedTag#happiness").remove();
                                     d3.select("#selectedData .y-axis")
                                         .append("text")
                                         .attr("class", "selectedTag")
                                         .attr("id", "happiness")
-                                        .text(`${currentY}:`);
+                                        .text(`${currentY}: ${countryData[0].y}`);
                                     updateChart(newData, currentX, currentY);
                                     console.log(newData);
                                 });

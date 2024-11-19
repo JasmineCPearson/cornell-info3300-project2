@@ -34,6 +34,7 @@
                 <svg id="info" width = "300" height="500"></svg>
             </div>
             <script>
+                let activeCountry = null;
                 const map = d3.select("#map");
                 const mWidth = map.attr("width");
                 const mHeight = map.attr("height");
@@ -131,7 +132,47 @@
                         .attr("class", "x gridlines")
                         .attr("transform",`translate(${margin.left},${height-margin.bottom})`);
 
+                    // Loading map JSON data
+                    const worldMap = await d3.json("ne_1.json");
+
+                    // Filtering out countries that are not in initialData
+                    const country = worldMap.objects.ne_110m_admin_0_countries;
+                    const geometries = country.geometries;
+                    var countriesList = [];
+                    for (let i = 0; i < geometries.length; i++){
+                        countriesList[i] = geometries[i].properties;
+                    }
+                    const ind = validCountry
+                        .map(valid => countriesList.findIndex(map => map.NAME === valid))
+                        .filter(index => index !== -1);
+                    
+                    const filteredMap = ind.map(index => geometries[index]);
+                    const geomValid = {
+                        type: "GeometryCollection",
+                        geometries: filteredMap
+                    };
+
+                    var countries = topojson.feature(worldMap, geomValid);
+                    var countriesMesh = topojson.mesh(worldMap, geomValid);
+
+                    var projection = d3.geoMercator()
+                        .fitSize([mWidth/2 + 300, mHeight/2 + 200], countries)
+                        .translate([mWidth/2 - 50, mHeight/2 + 100]);
+                    var path = d3.geoPath().projection(projection);
+
+                    const countryLines = mapArea.selectAll("path.countries")
+                        .data(countries.features)
+                        .join("path")
+                        .attr("class", d => `countries ${d.properties.NAME}`)
+                        .attr("fill", "steelblue")
+                        .attr("stroke", "black")
+                        .attr("stroke-width", 1)
+                        .attr("opacity", 0.6)
+                        .attr("d", path);
+
                     function updateChart(data, xMetric, yMetric) {
+                        
+                        
                         // Update scales
                         xScale.domain(d3.extent(data, d => d.x));
                         yScale.domain(d3.extent(data, d => d.y));
@@ -152,7 +193,46 @@
                             .attr("class", d => d.country)
                             .attr("fill", "steelblue")
                             .attr("opacity", 0.6);
-                    
+
+                        countryLines.on("mouseover", function(event, d){
+                            d3.select(this)
+                                .attr("stroke", "red");
+                            })
+                            .on("mouseout", function(event, d){
+                                d3.select(this)
+                                    .attr("stroke", "black");
+                            })
+                            .on("click", function(event, d) {
+                                let currCountry = d.properties.NAME;
+                                countryLines
+                                    .style("fill", "steelblue")
+                                    .attr("opacity", 0.6)
+                                    .attr("stroke-width", 1);
+                                d3.selectAll("text.selected").remove()
+                                
+                                d3.select(this)
+                                    .transition()
+                                    .duration(100)
+                                    .style("fill", "pink")
+                                    .attr("opacity", 1)
+                                    .attr("stroke-width", 2);
+
+                                mapTitle.text(`You selected: ${d.properties.NAME}`)
+                                    .raise();
+
+                                d3.select(`circle.${activeCountry}`)
+                                    .style("fill", "steelblue")
+                                    .style("stroke", "none")
+                                    .style("opacity", 0.6);
+
+                                activeCountry = currCountry;
+                                d3.select(`circle.${activeCountry}`)
+                                    .style("fill", "pink")
+                                    .attr("opacity", 1)
+                                    .style("stroke", "black")
+                                    .style("stroke-width", 2);
+                            });
+
                         // Update axis labels
                         scatterArea.selectAll(".axis-label").remove();
                     
@@ -170,9 +250,9 @@
                             .attr("x", -(margin.top + scatterHeight/2))
                             .attr("y", (margin.left/2 - 10))
                             .text(yMetric);
-                    }
-                    // Buttons interaction for selecting X and Y axes
-                    timeCategories.forEach(category => {
+                        }
+                        // Buttons interaction for selecting X and Y axes
+                        timeCategories.forEach(category => {
                         d3.selectAll(".x-buttons")
                             .append("button")
                             .text(category)
@@ -216,76 +296,9 @@
                                 updateChart(newData, currentX, currentY);
                             });
                     });
-
+                    
                     // Initializing updateChart
                     updateChart(initialData, currentX, currentY);
-
-                    // Loading map JSON data
-                    const worldMap = await d3.json("ne_1.json");
-
-                    // Filtering out countries that are not in initialData
-                    const country = worldMap.objects.ne_110m_admin_0_countries;
-                    const geometries = country.geometries;
-                    var countriesList = [];
-                    for (let i = 0; i < geometries.length; i++){
-                        countriesList[i] = geometries[i].properties;
-                    }
-                    const ind = validCountry
-                        .map(valid => countriesList.findIndex(map => map.NAME === valid))
-                        .filter(index => index !== -1);
-                    
-                    const filteredMap = ind.map(index => geometries[index]);
-                    const geomValid = {
-                        type: "GeometryCollection",
-                        geometries: filteredMap
-                    };
-
-                    var countries = topojson.feature(worldMap, geomValid);
-                    console.log(countries);
-                    var countriesMesh = topojson.mesh(worldMap, geomValid);
-
-                    var projection = d3.geoMercator()
-                        .fitSize([mWidth/2 + 300, mHeight/2 + 200], countries)
-                        .translate([mWidth/2 - 50, mHeight/2 + 100]);
-                    var path = d3.geoPath().projection(projection);
-
-                    const countryLines = mapArea.selectAll("path.countries")
-                    .data(countries.features)
-                    .join("path")
-                    .attr("class", d => `countries ${d.properties.NAME}`)
-                    .attr("fill", "steelblue")
-                    .attr("stroke", "black")
-                    .attr("stroke-width", 1)
-                    .attr("opacity", 0.6)
-                    .attr("d", path)
-                    .on("mouseover", function(event, d){
-                        d3.select(this)
-                            .attr("stroke", "red");
-                    })
-                    .on("mouseout", function(event, d){
-                        d3.select(this)
-                            .attr("stroke", "black");
-                    })
-                    .on("click", function(event, d) {
-                        countryLines
-                            .style("fill", "steelblue")
-                            .attr("opacity", 0.6)
-                            .attr("stroke-width", 1);
-                        d3.selectAll("text.selected").remove()
-                        
-                        d3.select(this)
-                            .transition()
-                            .duration(100)
-                            .style("fill", "pink")
-                            .attr("opacity", 1)
-                            .attr("stroke-width", 2);
-
-                        mapTitle.text(`You selected: ${d.properties.NAME}`)
-                            .raise();
-                    });
-
-                    
-                    console.log(countries);
                 }
                 requestData();
             </script>
@@ -293,7 +306,6 @@
     </html>
 
     TODO: Chart title
-    TODO: Map
     TODO: Additional INFO
     TODO: Reset button for buttons
     TODO: Units on chart axis

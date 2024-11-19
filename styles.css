@@ -4,6 +4,12 @@ body{
     font-family: Georgia, 'Times New Roman', Times, serif;
 }
 
+h3{
+    margin: 5px;
+    font-weight: normal;
+    font-size: medium;
+}
+
 .b{
     font-weight: bold;
 }
@@ -13,7 +19,7 @@ body{
 }
 
 svg{
-    margin: 20px;
+
     background-color: white;
     border: solid;
     border-width: 1px;
@@ -47,6 +53,7 @@ svg{
     flex-direction: column;
     flex-wrap: wrap;
     max-height: 400px;
+
 }
 
 .x-buttons button{
@@ -106,16 +113,6 @@ button:hover {
     font-weight: bold;
 }
 
-.container{
-    display: flex;
-    flex-direction: row;
-}
-
-.n{
-    font-weight: none;
-    font-style: none;
-}
-
 #add-info{
     margin-top: 50px;
 }
@@ -124,4 +121,86 @@ button:hover {
     color: white;
     background-image: linear-gradient(to top, #09203f 0%, #537895 100%); 
     /* 091 Eternal Constance from https://cssgradient.io/gradient-backgrounds/ */   
+}
+
+#countryInfo{
+    background-color: white;
+    max-height: 800px;
+    min-width: 400px;
+    max-width: 600px;
+    display: flex;
+    flex-direction: column;
+}
+
+.col{
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.row{
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+}
+
+.data{
+    display: flex;
+    flex-direction: column;
+    font-size: small;
+    flex-wrap: wrap;
+    height: 400px;
+}
+
+.dataTag{
+    border-radius: 5px;
+    border: solid;
+    border-width: 1px;
+    border-color: black;
+    display: flex;
+    flex-wrap: wrap;
+    width: 150px;
+    padding: 5px;
+    color: white;
+    background-image: linear-gradient(to top, #09203f 0%, #537895 100%); 
+    /* 091 Eternal Constance from https://cssgradient.io/gradient-backgrounds/ */   
+}
+
+text{
+    display: block;
+}
+
+
+#happiness{
+    background-image: linear-gradient(to top, #e1b9ff 0%, #99c9ff 100%);
+    /* 091 Eternal Constance from https://cssgradient.io/gradient-backgrounds/ */
+    width: 150px;
+}
+
+#time{
+    background-image: linear-gradient(to right, #e1b9ff 0%, #99c9ff 100%);
+    /* 091 Eternal Constance from https://cssgradient.io/gradient-backgrounds/ */
+    width: 150px;
+}
+
+.info{
+    padding: 5px;
+    margin-left: 10px;
+    margin-right: 10px;
+}
+
+#timeData{
+    margin-right: 20px;
+}
+
+
+.selectedTag{
+    padding: 5px;
+    margin: 7px;
+    width: 150px;
+    border: solid;
+    border-width: 1px;
+    border-color: black;
+    border-radius: 5px;
+    font-size: small;
 }

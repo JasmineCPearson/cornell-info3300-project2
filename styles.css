@@ -4,6 +4,14 @@ body{
     font-family: Georgia, 'Times New Roman', Times, serif;
 }
 
+.b{
+    font-weight: bold;
+}
+
+.i{
+    font-style: italic;
+}
+
 svg{
     margin: 20px;
     background-color: white;
@@ -17,39 +25,56 @@ svg{
 .gridlines line {
     stroke: #bbb;
 }
-.container {
-    display: flex;
-    gap: 20px;
-    max-width: 1200px;
-    margin: 20px;
-}
+
 #control-area {
     display: flex;
+    flex-direction: row;
     gap: 20px;
     padding: 20px;
     margin-right: 20px;
     background-color: aliceblue;
+    width: 500px;
+    max-height: 500px;
 }
 .control-column {
     display: flex;
     flex-direction: column;
+    max-width: 500px;
+    max-height: 450px;
 }
-button {
+.button-box{
+    display: flex;
+    flex-direction: column;
+    flex-wrap: wrap;
+    max-height: 400px;
+}
+
+.x-buttons button{
+    background-image: linear-gradient(to right, #e1b9ff 0%, #99c9ff 100%);
+    /* 091 Eternal Constance from https://cssgradient.io/gradient-backgrounds/ */
+}
+
+.y-buttons button{
     background-image: linear-gradient(to top, #e1b9ff 0%, #99c9ff 100%);
     /* 091 Eternal Constance from https://cssgradient.io/gradient-backgrounds/ */
+}
+
+button {
     color: rgb(0, 0, 0);
     font-family: Georgia, 'Times New Roman', Times, serif;
-    font-weight: bold;
+
     margin: 5px;
     padding: 5px;
     font-size: 90%;
     border-radius: 3px;
     border-width: 0.5px;
+    width: 100px;
 }
 
 button:hover {
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
     transform: scale(1.1);
+    font-weight: bold;
 }
 
 #active{
@@ -57,6 +82,7 @@ button:hover {
     background-image: none;
     background-color: rgb(165, 160, 184);
     border: solid;
+    font-weight: bold;
     border-color: black;
     border-width: 1px;
     box-shadow: inset rgba(60, 70, 85, 0.5) 0px 0px 40px 0px, inset rgba(60, 70, 85, 0.5) 0px 0px 40px 0px, inset rgba(0, 0, 0, 1) 0px 0px 36px -24px;
@@ -68,7 +94,6 @@ button:hover {
 
 .axis-label{
     font-size: 150%;
-    font-weight: bold;
 }
 
 .text{
@@ -77,6 +102,16 @@ button:hover {
 
 .chart-title{
     color: black;
-    font-size: 150%;
+    font-size: 175%;
     font-weight: bold;
+}
+
+.container{
+    display: flex;
+    flex-direction: row;
+}
+
+.n{
+    font-weight: none;
+    font-style: none;
 }

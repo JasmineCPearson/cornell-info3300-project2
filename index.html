@@ -189,14 +189,64 @@
                         bottomGridlinesScatter.call(bottomGridlines);
                 
                         scatterPoints.selectAll("circle")
-                            .data(data)
-                            .join("circle")
-                            .attr("cx", d => xScale(d.x))
-                            .attr("cy", d => yScale(d.y))
-                            .attr("r", 5)
-                            .attr("class", d => d.country)
-                            .attr("fill", "steelblue")
-                            .attr("opacity", 0.6);
+                                    .data(data)
+                                    .join("circle")
+                                    .attr("cx", d => xScale(d.x))
+                                    .attr("cy", d => yScale(d.y))
+                                    .attr("r", 5)
+                                    .attr("class", d => d.country)
+                                    .attr("fill", "steelblue")
+                                    .attr("opacity", 0.6)
+                                    .on("mouseover", function(event, d) {
+                                        d3.select(this)
+                                            .style("stroke", "red");
+                                    })
+                                    .on("mouseout", function(event, d) {
+                                        if (d.country !== activeCountry) {
+                                            d3.select(this)
+                                                .style("stroke", "none");
+                                        }
+                                    })
+                                    .on("click", function(event, d) {
+                                        let currCountry = d.country;
+                                        
+                                        // Reset all circles
+                                        scatterPoints.selectAll("circle")
+                                            .style("fill", "steelblue")
+                                            .attr("opacity", 0.6)
+                                            .style("stroke", "none")
+                                            .style("stroke-width", 1);
+                                
+                                        // Reset all map countries    
+                                        countryLines
+                                            .style("fill", "steelblue")
+                                            .attr("opacity", 0.6)
+                                            .attr("stroke", "black")
+                                            .attr("stroke-width", 1);
+
+                                        // Highlight selected circle
+                                        d3.select(this)
+                                            .transition()
+                                            .duration(100)
+                                            .style("fill", "pink")
+                                            .attr("opacity", 1)
+                                            .style("stroke", "black")
+                                            .style("stroke-width", 2);
+
+                                        // Highlight corresponding map country
+                                        d3.select(`path.countries.${currCountry}`)
+                                            .transition()
+                                            .duration(100)
+                                            .style("fill", "pink")
+                                            .attr("opacity", 1)
+                                            .attr("stroke-width", 2);
+
+                                        // Update title
+                                        mapTitle.text(`You selected: ${currCountry}`)
+                                            .raise();
+
+                                        activeCountry = currCountry;
+                                    });
 
                         countryLines.on("mouseover", function(event, d){
                                 

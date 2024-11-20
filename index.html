@@ -30,25 +30,6 @@
             </div>
             <div id="add-info" class="row">
                 <svg id="scatter" width="600" height="400"></svg>
-                <div id="countryInfo" class="col">
-                    <div id="selected" class="info">
-                        <div id="infoHeader"></div>
-                        <div id="selectedData" class="row">
-                            <div class="x-axis"></div>
-                            <div class="y-axis"></div>
-                        </div>
-                    </div>
-                    <div id="allData" class="row info">
-                        <div class="dataCol">
-                            <h3><span class="b">Time Data</span><br>(X-axis):</h3>
-                            <div id="timeData" class="col data"></div>
-                        </div>
-                        <div class="dataCol">
-                            <h3><span class="b">Happiness Data</span><br>(Y-axis):</h3>
-                            <div id="happData" class="col data"></div>
-                        </div>
-                    </div>
-                </div>
             </div>
             <script>
                 let activeCountry = null;
@@ -93,7 +74,7 @@
                     .attr("id","points")
                     .attr("transform",`translate(${margin.left},${margin.top})`);
 
-                const requestData = async function() {
+                const requestData = async function(){
                     // Importing both datasets
                     const happinessData = await d3.csv("happiness.csv", d3.autoType);
                     const timeUseData = await d3.csv("time_use.csv", d3.autoType);
@@ -120,8 +101,7 @@
                             country: d["Country or region"],
                             x: timeUseByCountry[d["Country or region"]][currentX],
                             y: +d[currentY]
-                        }));
-                    console.log(initialData);
+                    }));
 
                     const validCountry = [];
                     for (let a = 0; a < initialData.length; a++){
@@ -197,8 +177,7 @@
                         .attr("d", path);
 
                     function updateChart(data, xMetric, yMetric) {
-                        
-                        console.log(timeUseByCountry)
+                    
                         // Update scales
                         xScale.domain(d3.extent(data, d => d.x));
                         yScale.domain(d3.extent(data, d => d.y));
@@ -220,21 +199,23 @@
                             .attr("opacity", 0.6);
 
                         countryLines.on("mouseover", function(event, d){
-                            d3.select(this)
-                                .attr("stroke", "red");
+                                
+                                d3.select(this)
+                                    .attr("stroke", "red");
                             })
                             .on("mouseout", function(event, d){
                                 d3.select(this)
                                     .attr("stroke", "black");
                             })
                             .on("click", function(event, d) {
-                                let currCountry = d.properties.NAME;
+                                let currCircle = d.properties.NAME;
                                 countryLines
                                     .style("fill", "steelblue")
                                     .attr("opacity", 0.6)
                                     .attr("stroke-width", 1);
-                                d3.selectAll("text.selected").remove()
-                                
+                                    
+                                d3.selectAll("text.selected").remove();
+                                    
                                 d3.select(this)
                                     .transition()
                                     .duration(100)
@@ -244,64 +225,68 @@
 
                                 mapTitle.text(`You selected: ${d.properties.NAME}`)
                                     .raise();
-                                
+                                    
                                 d3.select(`circle.${activeCountry}`)
                                     .style("fill", "steelblue")
                                     .style("stroke", "none")
                                     .style("opacity", 0.6);
 
-                                activeCountry = currCountry;
+                                activeCountry = currCircle;
                                 let selectedCircle = d3.select(`circle.${activeCountry}`)
                                     .style("fill", "pink")
                                     .attr("opacity", 1)
                                     .style("stroke", "black")
-                                    .style("stroke-width", 2)
-                                infoHeader.text(`Selected data for ${activeCountry}:`);
-                                timeCategories.forEach(category => {
-                                    timeData.append("text")
-                                        .attr("class", "dataTag")
-                                        .text(`${category}:`);
-                                    d3.selectAll(".x-buttons")
-                                        .append("button")
-                                        .text(category)
-                                    .on("click", function() {
-                                        d3.selectAll(".x-buttons #active")
-                                            .attr("id", "");
-                                        currentX = category;
-                                        d3.select(this)
-                                            .attr("id", "active")
-                                        const newData = happinessData
-                                            .filter(d => timeUseByCountry[d["Country or region"]] && 
-                                                        timeUseByCountry[d["Country or region"]][currentX])
-                                            .map(d => ({
-                                                country: d["Country or region"],
-                                                x: timeUseByCountry[d["Country or region"]][currentX],
-                                                y: +d[currentY]
-                                            }));
-                                        console.log(newData);
-                                        d3.select(".selectedTag#time").remove();
-                                        const countryData = newData.filter(
-                                            d => d.country == activeCountry
-                                        );
-                                        d3.select("#selectedData .x-axis").append("text")
-                                            .attr("class", "selectedTag")
-                                            .attr("id", "time")
-                                            .text(`${currentX}: ${countryData[0].x}`);
-                                        updateChart(newData, currentX, currentY);
-                                    });
+                                    .style("stroke-width", 2);
+                            });
+                        
+                        
+                    // Update axis labels
+                    scatterArea.selectAll(".axis-label").remove();
                     
-                        });
+                    scatterArea.append("text")
+                        .attr("class", "axis-label")
+                        .attr("text-anchor", "middle")
+                        .attr("x", margin.left + scatterWidth/2)
+                        .attr("y", height - 20)
+                        .text(xMetric);
+                    
+                    scatterArea.append("text")
+                        .attr("class", "axis-label")
+                        .attr("text-anchor", "middle")
+                        .attr("transform", `rotate(-90)`)
+                        .attr("x", -(margin.top + scatterHeight/2))
+                        .attr("y", (margin.left/2 - 10))
+                        .text(yMetric);
+                    }
+                    timeCategories.forEach(category => {
+                            d3.select(".x-buttons")
+                                .append("button")
+                                .text(category)
+                                .on("click", function(){
+                                    d3.select(".x-buttons #active")
+                                        .attr("id", "");
+                                    currentX = category;
+                                    d3.select(this)
+                                        .attr("id", "active")
+                                    const newData = happinessData
+                                        .filter(d => timeUseByCountry[d["Country or region"]] && 
+                                            timeUseByCountry[d["Country or region"]][currentX])
+                                        .map(d => ({
+                                            country: d["Country or region"],
+                                            x: timeUseByCountry[d["Country or region"]][currentX],
+                                            y: +d[currentY]
+                                        }));
+                                    updateChart(newData, currentX, currentY);
+                                });
+                            });
 
                         happinessColumns.forEach(column => {
-                            happData.append("text")
-                                .attr("class", "dataTag")
-                                .text(`${column}:`)
-                            d3.selectAll(".y-buttons")
+                            d3.select(".y-buttons")
                                 .append("button")
                                 .style("width", "100px")
                                 .text(column)
-                                .on("click", function() {
-                                    d3.selectAll(".y-buttons #active")
+                                .on("click", function(event, d) {
+                                    d3.select(".y-buttons #active")
                                         .attr("id", "");
                                     currentY = column;
                                     d3.select(this)
@@ -314,43 +299,10 @@
                                             x: timeUseByCountry[d["Country or region"]][currentX],
                                             y: +d[currentY]
                                         }));
-                                    const countryData = newData.filter(
-                                        d => d.country == activeCountry
-                                    );
-                                    console.log(countryData);
-                                    d3.select(".selectedTag#happiness").remove();
-                                    d3.select("#selectedData .y-axis")
-                                        .append("text")
-                                        .attr("class", "selectedTag")
-                                        .attr("id", "happiness")
-                                        .text(`${currentY}: ${countryData[0].y}`);
                                     updateChart(newData, currentX, currentY);
-                                    console.log(newData);
                                 });
-                        });
                             });
 
-                        // Update axis labels
-                        scatterArea.selectAll(".axis-label").remove();
-                    
-                        scatterArea.append("text")
-                            .attr("class", "axis-label")
-                            .attr("text-anchor", "middle")
-                            .attr("x", margin.left + scatterWidth/2)
-                            .attr("y", height - 20)
-                            .text(xMetric);
-                    
-                        scatterArea.append("text")
-                            .attr("class", "axis-label")
-                            .attr("text-anchor", "middle")
-                            .attr("transform", `rotate(-90)`)
-                            .attr("x", -(margin.top + scatterHeight/2))
-                            .attr("y", (margin.left/2 - 10))
-                            .text(yMetric);
-                        }
-                        // Buttons interaction for selecting X and Y axes
-                    
-                    // Initializing updateChart
                     updateChart(initialData, currentX, currentY);
                 }
                 requestData();

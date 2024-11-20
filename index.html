@@ -88,7 +88,7 @@
                     });
 
                     const timeCategories = [...new Set(timeUseData.map(d => d.Category))];
-                    const happinessColumns = Object.keys(happinessData[0]);
+                    const happinessColumns = Object.keys(happinessData[0]).filter(key => key !== "Country or region");
 
                     // Setting initial parameters about function call
                     let currentX = "Paid work";

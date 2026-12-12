@@ -1,3 +1,8 @@
+:root{
+    /* Stop browsers/previews from auto-darkening the page (white charts turned black) */
+    color-scheme: only light;
+}
+
 body{
     background-image: linear-gradient(to top, #09203f 0%, #537895 100%); 
     /* 091 Eternal Constance from https://cssgradient.io/gradient-backgrounds/ */
